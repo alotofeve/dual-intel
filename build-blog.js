@@ -14,7 +14,8 @@
  * reads every reading-posts/*.html (files starting with "_" are skipped) and writes:
  *   - reading/<slug>.html    one page per article (pages with no source are deleted)
  *   - reading-room.html      the list of all articles
- *   - the latest 3 cards in index.html, between READING:START / READING:END
+ *   - three cards in index.html, between LATEST:START / LATEST:END:
+ *     up to two Reading Room articles, then Insights
  *
  * Article format: see reading-posts/_template.html
  */
@@ -32,7 +33,6 @@ const READING_SRC = path.join(ROOT, 'reading-posts');
 const READING_OUT = path.join(ROOT, 'reading');
 const READING_INDEX = path.join(ROOT, 'reading-room.html');
 const HOME_FILE = path.join(ROOT, 'index.html');
-const HOME_COUNT = 3;
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -160,7 +160,7 @@ function renderPage({ up, active, title, description, head = '', main }) {
   <nav class="nav">
     <div class="container nav-inner">
       <a class="brand" href="${up}index.html">
-        <img class="brand-logo" src="${up}images/logo7.webp" alt="Dual Intel">
+        <img class="brand-logo" src="${up}images/d-logo-500.webp" alt="Dual Intel">
       </a>
       <div class="nav-links">
 ${nav}
@@ -305,21 +305,31 @@ ${list}
   });
 }
 
-// Home page block; empty (so nothing shows) until there is at least one article.
-function renderHomeBlock(articles) {
-  const top = articles.slice(0, HOME_COUNT);
-  if (!top.length) return '';
-  const layout = ['card-list', 'grid-2', 'grid-3'][top.length - 1] || 'grid-3';
+// Insights cards are read from insights.html so hand-written ones are included.
+function renderLatestBlock(articles) {
+  const picked = articles.slice(0, 2).map((p) => renderArticleCard({ ...p, author: p.source, source: 'Reading Room' }));
+  const cardPattern = /<a class="card article-card" href="[^"]+">\s*<div class="article-meta">[\s\S]*?<\/a>/g;
+  const insights = (fs.readFileSync(INDEX_FILE, 'utf8').match(cardPattern) || []).map((card) =>
+    card
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .map((line) => (/^<\/?a\b/.test(line) ? line : '  ' + line))
+      .join('\n')
+      .replace('<div class="article-meta">', '<div class="article-meta">Insights · ')
+  );
+  const cards = picked.concat(insights).slice(0, 3);
+  if (!cards.length) return '';
+  const layout = ['card-list', 'grid-2', 'grid-3'][cards.length - 1];
   return `<section class="section">
   <div class="container">
     <div class="section-header">
-      <span class="section-label">Reading Room</span>
+      <span class="section-label">Latest thinking</span>
       <h2>Questions between humans and AI</h2>
-      <p>Selected writing from other publishers. <a href="reading-room.html">See all</a></p>
+      <p>Our own writing in <a href="insights.html">Insights</a>, and selected pieces in the <a href="reading-room.html">Reading Room</a>.</p>
     </div>
 
     <div class="${layout}">
-${top.map((p) => indent(renderArticleCard(p), 6)).join('\n')}
+${cards.map((c) => indent(c, 6)).join('\n')}
     </div>
   </div>
 </section>`;
@@ -371,7 +381,7 @@ for (const p of articles) {
   fs.writeFileSync(path.join(READING_OUT, `${p.slug}.html`), renderArticle(p));
 }
 fs.writeFileSync(READING_INDEX, renderReadingRoom(articles));
-fillMarkers(HOME_FILE, '<!-- READING:START -->', '<!-- READING:END -->', renderHomeBlock(articles), 8);
+fillMarkers(HOME_FILE, '<!-- LATEST:START -->', '<!-- LATEST:END -->', renderLatestBlock(articles), 4);
 
 console.log(`Built ${posts.length} post(s):`);
 for (const p of posts) console.log(`  ${p.date}  insights/${p.slug}.html`);

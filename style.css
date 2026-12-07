@@ -931,3 +931,105 @@ a:hover {
 .republished iframe {
   max-width: 100%;
 }
+
+/* ---------- Home page: opening screen and picture cards ---------- */
+
+.home-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: min(640px, calc(100vh - 140px));
+  min-height: 460px;
+  overflow: hidden;
+}
+
+.home-hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+
+.home-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, oklch(0.17 0.012 170 / 88%) 0%, oklch(0.17 0.012 170 / 55%) 32%, transparent 52%);
+}
+
+.home-hero-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.home-hero-text {
+  max-width: 440px;
+}
+
+.home-hero h1 {
+  margin: 0 0 20px;
+  font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.home-hero .accent {
+  color: var(--primary);
+}
+
+.home-hero p {
+  margin: 0 0 28px;
+  font-size: 1.12rem;
+  text-wrap: pretty;
+}
+
+.home-section {
+  padding-bottom: 32px;
+}
+
+.card.picture-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.picture-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 12 / 5;
+  object-fit: cover;
+}
+
+.picture-card-body {
+  padding: 22px 24px 24px;
+}
+
+@media (max-width: 1099px) {
+  .home-hero {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+
+  .home-hero-image {
+    position: static;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    max-height: 400px;
+  }
+
+  .home-hero::after {
+    display: none;
+  }
+
+  .home-hero-inner {
+    padding-top: 28px;
+  }
+
+  .home-hero-text {
+    max-width: 560px;
+  }
+}
