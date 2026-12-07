@@ -18,6 +18,9 @@
  *     up to two Reading Room articles, then Insights
  *
  * Article format: see reading-posts/_template.html
+ *
+ * Run this after editing style.css too: it updates the stylesheet link on every
+ * page so visitors do not keep an old cached copy.
  */
 
 const fs = require('fs');
@@ -382,6 +385,19 @@ for (const p of articles) {
 }
 fs.writeFileSync(READING_INDEX, renderReadingRoom(articles));
 fillMarkers(HOME_FILE, '<!-- LATEST:START -->', '<!-- LATEST:END -->', renderLatestBlock(articles), 4);
+
+// The host lets browsers keep style.css for a week, so every page links it with a
+// fingerprint of its contents: a changed stylesheet gets a new address.
+const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8').replace(/\r\n/g, '\n');
+const version = require('crypto').createHash('sha1').update(css).digest('hex').slice(0, 8);
+for (const dir of [ROOT, OUT_DIR, READING_OUT]) {
+  for (const f of fs.readdirSync(dir).filter((name) => name.endsWith('.html'))) {
+    const file = path.join(dir, f);
+    const html = fs.readFileSync(file, 'utf8');
+    const out = html.replace(/href="((?:\.\.\/)?style\.css)(?:\?v=[0-9a-f]+)?"/, `href="$1?v=${version}"`);
+    if (out !== html) fs.writeFileSync(file, out);
+  }
+}
 
 console.log(`Built ${posts.length} post(s):`);
 for (const p of posts) console.log(`  ${p.date}  insights/${p.slug}.html`);
