@@ -43,15 +43,28 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 // ---------- front matter ----------
 
+const FIELDS = ['title', 'date', 'summary', 'category', 'author', 'linkedin', 'source', 'source_url', 'note', 'question'];
+// These may run over several lines, one paragraph (or numbered item) per line.
+const LONG_FIELDS = ['summary', 'note', 'question'];
+
+// Cards and search descriptions show only the first paragraph of a summary.
+const firstLine = (s) => s.split('\n')[0];
+
 function parseFile(dir, file, required) {
   const raw = fs.readFileSync(path.join(dir, file), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
   const m = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   if (!m) throw new Error(`${file}: missing front matter (--- block at top)`);
   const meta = {};
+  let long = null; // the multi-line field that following lines belong to
   for (const line of m[1].split('\n')) {
-    const i = line.indexOf(':');
-    if (i < 1) continue;
-    meta[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^(["'])(.*)\1$/, '$2');
+    const field = /^([A-Za-z_]+)\s*:(.*)$/.exec(line);
+    const key = field && field[1].toLowerCase().replace(/^questions$/, 'question');
+    if (key && FIELDS.includes(key)) {
+      meta[key] = field[2].trim().replace(/^(["'])(.*)\1$/, '$2');
+      long = LONG_FIELDS.includes(key) ? key : null;
+    } else if (long && line.trim()) {
+      meta[long] = meta[long] ? `${meta[long]}\n${line.trim()}` : line.trim();
+    }
   }
   for (const k of required) {
     if (!meta[k]) throw new Error(`${file}: front matter is missing "${k}"`);
@@ -232,27 +245,32 @@ ${indent(markdown(p.body), 8)}
 // The pasted article HTML is inserted untouched: no-derivatives licences forbid
 // edits, and publishers' view counters live inside it.
 function renderArticle(p) {
-  const note = p.note
-    ? `        <aside class="editor-note">
-          <span class="section-label">Why we picked this</span>
-          <p>${inline(p.note)}</p>
-        </aside>
-
-`
-    : '';
-  const question = p.question
-    ? `
-
-        <aside class="editor-note">
-          <span class="section-label">A question to consider</span>
-          <p>${inline(p.question)}</p>
-        </aside>`
-    : '';
+  const aside = (label, text) => {
+    const lines = text.split('\n');
+    const numbered = lines.length > 1 && lines.every((l) => /^\d+[.)]\s+/.test(l));
+    const body = numbered
+      ? `<ol>\n${lines.map((l) => `            <li>${inline(l.replace(/^\d+[.)]\s+/, ''))}</li>`).join('\n')}\n          </ol>`
+      : lines.map((l) => `<p>${inline(l)}</p>`).join('\n          ');
+    return `        <aside class="editor-note">
+          <span class="section-label">${label}</span>
+          ${body}
+        </aside>`;
+  };
+  // A short note introduces the article; a longer one reads better after it.
+  const longNote = p.note && p.note.includes('\n');
+  const before = [
+    p.summary.includes('\n') ? aside('In brief', p.summary) : '',
+    p.note && !longNote ? aside('Why we picked this', p.note) : '',
+  ].filter(Boolean);
+  const after = [
+    longNote ? aside('Our reflection', p.note) : '',
+    p.question ? aside(p.question.includes('\n') ? 'Questions to consider' : 'A question to consider', p.question) : '',
+  ].filter(Boolean);
   return renderPage({
     up: '../',
     active: 'reading-room.html',
     title: p.title,
-    description: p.summary,
+    description: firstLine(p.summary),
     head: `\n  <link rel="canonical" href="${esc(p.source_url)}">`,
     main: `    <section class="page-header">
       <div class="container">
@@ -264,9 +282,9 @@ function renderArticle(p) {
 
     <section class="section">
       <div class="container prose">
-${note}        <article class="republished">
+${before.map((a) => a + '\n\n').join('')}        <article class="republished">
 ${p.body}
-        </article>${question}
+        </article>${after.map((a) => '\n\n' + a).join('')}
       </div>
     </section>`,
   });
@@ -276,7 +294,7 @@ function renderArticleCard(p) {
   return `<a class="card article-card" href="reading/${p.slug}.html">
   <div class="article-meta">${esc(p.source)} · ${esc(p.author)}</div>
   <h3>${esc(p.title)}</h3>
-  <p>${esc(p.summary)}</p>
+  <p>${esc(firstLine(p.summary))}</p>
 </a>`;
 }
 

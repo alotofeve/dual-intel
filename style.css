@@ -911,12 +911,17 @@ a:hover {
   margin: 0 0 32px;
 }
 
-.republished + .editor-note {
+.republished ~ .editor-note {
   margin: 32px 0 0;
 }
 
-.editor-note p {
+.editor-note p,
+.editor-note ol {
   margin: 0;
+}
+
+.editor-note p + p {
+  margin-top: 12px;
 }
 
 .republished figure {
