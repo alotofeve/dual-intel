@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Blog builder for dual-intel.com (no dependencies).
+ * Blog and Reading Room builder for dual-intel.com (no dependencies).
  *
  *   node build-blog.js
  *
@@ -9,6 +9,14 @@
  *   - the card list in insights.html, between the POSTS:START / POSTS:END markers
  *
  * Post format: see posts/_template.md
+ *
+ * Reading Room (articles republished from other publishers):
+ * reads every reading-posts/*.html (files starting with "_" are skipped) and writes:
+ *   - reading/<slug>.html    one page per article (pages with no source are deleted)
+ *   - reading-room.html      the list of all articles
+ *   - the latest 3 cards in index.html, between READING:START / READING:END
+ *
+ * Article format: see reading-posts/_template.html
  */
 
 const fs = require('fs');
@@ -20,6 +28,11 @@ const OUT_DIR = path.join(ROOT, 'insights');
 const INDEX_FILE = path.join(ROOT, 'insights.html');
 const START = '<!-- POSTS:START -->';
 const END = '<!-- POSTS:END -->';
+const READING_SRC = path.join(ROOT, 'reading-posts');
+const READING_OUT = path.join(ROOT, 'reading');
+const READING_INDEX = path.join(ROOT, 'reading-room.html');
+const HOME_FILE = path.join(ROOT, 'index.html');
+const HOME_COUNT = 3;
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -27,8 +40,8 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 // ---------- front matter ----------
 
-function parsePost(file) {
-  const raw = fs.readFileSync(path.join(POSTS_DIR, file), 'utf8').replace(/\r\n/g, '\n');
+function parseFile(dir, file, required) {
+  const raw = fs.readFileSync(path.join(dir, file), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
   const m = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   if (!m) throw new Error(`${file}: missing front matter (--- block at top)`);
   const meta = {};
@@ -37,17 +50,31 @@ function parsePost(file) {
     if (i < 1) continue;
     meta[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^(["'])(.*)\1$/, '$2');
   }
-  for (const k of ['title', 'date', 'summary']) {
+  for (const k of required) {
     if (!meta[k]) throw new Error(`${file}: front matter is missing "${k}"`);
   }
   const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(meta.date);
   if (!d) throw new Error(`${file}: date must be YYYY-MM-DD`);
   meta.year = +d[1];
   meta.month = +d[2] - 1;
-  meta.slug = file.replace(/\.md$/, '');
+  meta.slug = file.replace(/\.(md|html)$/, '');
+  meta.body = m[2];
+  return meta;
+}
+
+function parsePost(file) {
+  const meta = parseFile(POSTS_DIR, file, ['title', 'date', 'summary']);
   meta.category = meta.category || 'Insights';
   meta.author = meta.author || 'Duo Xu';
-  meta.body = m[2];
+  return meta;
+}
+
+function parseArticle(file) {
+  const meta = parseFile(READING_SRC, file, ['title', 'date', 'summary', 'author', 'source', 'source_url']);
+  if (!/^https?:\/\//.test(meta.source_url)) throw new Error(`${file}: source_url must start with http:// or https://`);
+  // The page header already shows the title, so drop a headline that opens the pasted HTML.
+  meta.body = meta.body.replace(/^(\s*<!--[\s\S]*?-->)*\s*<h1\b[\s\S]*?<\/h1>/i, '').trim();
+  if (!meta.body) throw new Error(`${file}: no article HTML below the front matter`);
   return meta;
 }
 
@@ -103,56 +130,47 @@ function markdown(src) {
 
 const indent = (html, n) => html.split('\n').map((l) => (l ? ' '.repeat(n) + l : l)).join('\n');
 
-function renderPost(p) {
-  const when = `${MONTHS[p.month]} ${p.year}`;
-  const source = p.linkedin
-    ? ` · <a href="${esc(p.linkedin)}" target="_blank" rel="noopener">Originally posted on LinkedIn</a>`
-    : '';
+// up: path back to the site root ('' or '../'). active: nav page file name.
+function renderPage({ up, active, title, description, head = '', main }) {
+  const nav = [
+    ['index.html', 'Home'],
+    ['vision.html', 'Vision'],
+    ['applications.html', 'Applications'],
+    ['about.html', 'About'],
+    ['insights.html', 'Insights'],
+    ['reading-room.html', 'Reading Room'],
+    ['connect.html', 'Connect'],
+  ]
+    .map(([href, label]) => `        <a${href === active ? ' class="active"' : ''} href="${up}${href}">${label}</a>`)
+    .join('\n');
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${esc(p.title)} — Dual Intel</title>
-  <meta name="description" content="${esc(p.summary)}" />
+  <title>${esc(title)} — Dual Intel</title>
+  <meta name="description" content="${esc(description)}" />
   <meta name="theme-color" content="#0b1613">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="${up}style.css">${head}
 </head>
 <body>
   <nav class="nav">
     <div class="container nav-inner">
-      <a class="brand" href="../index.html">
-        <img class="brand-logo" src="../images/logo7.webp" alt="Dual Intel">
+      <a class="brand" href="${up}index.html">
+        <img class="brand-logo" src="${up}images/logo7.webp" alt="Dual Intel">
       </a>
       <div class="nav-links">
-        <a href="../index.html">Home</a>
-        <a href="../vision.html">Vision</a>
-        <a href="../applications.html">Applications</a>
-        <a href="../about.html">About</a>
-        <a class="active" href="../insights.html">Insights</a>
-        <a href="../connect.html">Connect</a>
+${nav}
       </div>
-      <a class="btn btn-primary btn-sm nav-cta" href="../connect.html">Get in touch</a>
+      <a class="btn btn-primary btn-sm nav-cta" href="${up}connect.html">Get in touch</a>
     </div>
   </nav>
 
   <main>
-    <section class="page-header">
-      <div class="container">
-        <div class="eyebrow"><span class="dot"></span>${esc(p.category)}</div>
-        <h1>${esc(p.title)}</h1>
-        <p class="article-meta">By ${esc(p.author)} · ${when}${source}</p>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container prose">
-${indent(markdown(p.body), 8)}
-      </div>
-    </section>
+${main}
   </main>
 
   <footer class="footer">
@@ -167,7 +185,7 @@ ${indent(markdown(p.body), 8)}
       </div>
     </div>
     <div class="container footer-inner">
-      <a class="brand brand-sm" href="../index.html">
+      <a class="brand brand-sm" href="${up}index.html">
         <span class="brand-mark">D</span>
         &copy; 2026 Dual Intelligence LLC
       </a>
@@ -182,6 +200,131 @@ ${indent(markdown(p.body), 8)}
 `;
 }
 
+function renderPost(p) {
+  const when = `${MONTHS[p.month]} ${p.year}`;
+  const source = p.linkedin
+    ? ` · <a href="${esc(p.linkedin)}" target="_blank" rel="noopener">Originally posted on LinkedIn</a>`
+    : '';
+  return renderPage({
+    up: '../',
+    active: 'insights.html',
+    title: p.title,
+    description: p.summary,
+    main: `    <section class="page-header">
+      <div class="container">
+        <div class="eyebrow"><span class="dot"></span>${esc(p.category)}</div>
+        <h1>${esc(p.title)}</h1>
+        <p class="article-meta">By ${esc(p.author)} · ${when}${source}</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container prose">
+${indent(markdown(p.body), 8)}
+      </div>
+    </section>`,
+  });
+}
+
+// The pasted article HTML is inserted untouched: no-derivatives licences forbid
+// edits, and publishers' view counters live inside it.
+function renderArticle(p) {
+  const note = p.note
+    ? `        <aside class="editor-note">
+          <span class="section-label">Why we picked this</span>
+          <p>${inline(p.note)}</p>
+        </aside>
+
+`
+    : '';
+  const question = p.question
+    ? `
+
+        <aside class="editor-note">
+          <span class="section-label">A question to consider</span>
+          <p>${inline(p.question)}</p>
+        </aside>`
+    : '';
+  return renderPage({
+    up: '../',
+    active: 'reading-room.html',
+    title: p.title,
+    description: p.summary,
+    head: `\n  <link rel="canonical" href="${esc(p.source_url)}">`,
+    main: `    <section class="page-header">
+      <div class="container">
+        <div class="eyebrow"><span class="dot"></span>Reading Room</div>
+        <h1>${esc(p.title)}</h1>
+        <p class="article-meta">By ${esc(p.author)} · Originally published by <a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(p.source)}</a></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container prose">
+${note}        <article class="republished">
+${p.body}
+        </article>${question}
+      </div>
+    </section>`,
+  });
+}
+
+function renderArticleCard(p) {
+  return `<a class="card article-card" href="reading/${p.slug}.html">
+  <div class="article-meta">${esc(p.source)} · ${esc(p.author)}</div>
+  <h3>${esc(p.title)}</h3>
+  <p>${esc(p.summary)}</p>
+</a>`;
+}
+
+function renderReadingRoom(articles) {
+  const list = articles.length
+    ? articles.map((p) => indent(renderArticleCard(p), 8)).join('\n\n')
+    : '        <p class="disclaimer">Our first selections are coming soon.</p>';
+  return renderPage({
+    up: '',
+    active: 'reading-room.html',
+    title: 'Reading Room',
+    description: 'Selected writing from other publishers on the philosophical questions between humans and AI.',
+    main: `    <section class="page-header">
+      <div class="container">
+        <div class="eyebrow"><span class="dot"></span>Reading Room</div>
+        <h1>Questions Between Humans and AI</h1>
+        <p>
+          Selected writing from other publishers on mind, meaning, and machines, republished with credit
+          to its authors. Our own writing lives in <a href="insights.html">Insights</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container card-list">
+${list}
+      </div>
+    </section>`,
+  });
+}
+
+// Home page block; empty (so nothing shows) until there is at least one article.
+function renderHomeBlock(articles) {
+  const top = articles.slice(0, HOME_COUNT);
+  if (!top.length) return '';
+  const layout = ['card-list', 'grid-2', 'grid-3'][top.length - 1] || 'grid-3';
+  return `<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-label">Reading Room</span>
+      <h2>Questions between humans and AI</h2>
+      <p>Selected writing from other publishers. <a href="reading-room.html">See all</a></p>
+    </div>
+
+    <div class="${layout}">
+${top.map((p) => indent(renderArticleCard(p), 6)).join('\n')}
+    </div>
+  </div>
+</section>`;
+}
+
 function renderCard(p) {
   return `<a class="card article-card" href="insights/${p.slug}.html">
   <div class="article-meta">${esc(p.category)} · ${MONTHS[p.month].slice(0, 3)} ${p.year}</div>
@@ -192,22 +335,45 @@ function renderCard(p) {
 
 // ---------- main ----------
 
-const files = fs.existsSync(POSTS_DIR)
-  ? fs.readdirSync(POSTS_DIR).filter((f) => f.endsWith('.md') && !f.startsWith('_'))
-  : [];
-const posts = files.map(parsePost).sort((a, b) => (b.date < a.date ? -1 : b.date > a.date ? 1 : 0));
+function sources(dir, ext) {
+  return fs.existsSync(dir)
+    ? fs.readdirSync(dir).filter((f) => f.endsWith(ext) && !f.startsWith('_'))
+    : [];
+}
+
+const newestFirst = (a, b) => (b.date < a.date ? -1 : b.date > a.date ? 1 : 0);
+
+function fillMarkers(file, start, end, content, pad) {
+  const html = fs.readFileSync(file, 'utf8');
+  const a = html.indexOf(start);
+  const b = html.indexOf(end);
+  if (a < 0 || b < a) throw new Error(`${path.basename(file)} is missing the ${start} / ${end} markers`);
+  const inner = content ? `\n${indent(content, pad)}\n\n` : '\n';
+  fs.writeFileSync(file, html.slice(0, a + start.length) + inner + ' '.repeat(pad) + html.slice(b));
+}
+
+// Parse everything before writing anything, so one bad file leaves the site untouched.
+const posts = sources(POSTS_DIR, '.md').map(parsePost).sort(newestFirst);
+const articles = sources(READING_SRC, '.html').map(parseArticle).sort(newestFirst);
 
 for (const p of posts) {
   fs.writeFileSync(path.join(OUT_DIR, `${p.slug}.html`), renderPost(p));
 }
+fillMarkers(INDEX_FILE, START, END, posts.map(renderCard).join('\n\n'), 8);
 
-let index = fs.readFileSync(INDEX_FILE, 'utf8');
-const a = index.indexOf(START);
-const b = index.indexOf(END);
-if (a < 0 || b < a) throw new Error(`insights.html is missing the ${START} / ${END} markers`);
-const cards = posts.map((p) => indent(renderCard(p), 8)).join('\n\n');
-index = index.slice(0, a + START.length) + (cards ? `\n${cards}\n\n        ` : '\n        ') + index.slice(b);
-fs.writeFileSync(INDEX_FILE, index);
+// reading/ is entirely generated, so removing a source also unpublishes its page.
+fs.mkdirSync(READING_OUT, { recursive: true });
+const keep = new Set(articles.map((p) => `${p.slug}.html`));
+for (const f of fs.readdirSync(READING_OUT)) {
+  if (f.endsWith('.html') && !keep.has(f)) fs.unlinkSync(path.join(READING_OUT, f));
+}
+for (const p of articles) {
+  fs.writeFileSync(path.join(READING_OUT, `${p.slug}.html`), renderArticle(p));
+}
+fs.writeFileSync(READING_INDEX, renderReadingRoom(articles));
+fillMarkers(HOME_FILE, '<!-- READING:START -->', '<!-- READING:END -->', renderHomeBlock(articles), 8);
 
 console.log(`Built ${posts.length} post(s):`);
 for (const p of posts) console.log(`  ${p.date}  insights/${p.slug}.html`);
+console.log(`Built ${articles.length} Reading Room article(s):`);
+for (const p of articles) console.log(`  ${p.date}  reading/${p.slug}.html`);

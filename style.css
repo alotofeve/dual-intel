@@ -372,6 +372,7 @@ a:hover {
   .banner-arrow {
     width: 36px;
     height: 36px;
+    top: 24%;
   }
 
   .banner-prev {
@@ -898,4 +899,35 @@ a:hover {
   .card {
     padding: 22px;
   }
+}
+
+/* ---------- Reading Room ---------- */
+
+.editor-note {
+  border-left: 3px solid var(--primary);
+  background: var(--card-soft);
+  padding: 16px 20px;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  margin: 0 0 32px;
+}
+
+.republished + .editor-note {
+  margin: 32px 0 0;
+}
+
+.editor-note p {
+  margin: 0;
+}
+
+.republished figure {
+  margin: 0 0 24px;
+}
+
+.republished figcaption {
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+}
+
+.republished iframe {
+  max-width: 100%;
 }
