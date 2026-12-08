@@ -309,6 +309,7 @@ function renderReadingRoom(articles) {
     description: 'Selected writing from other publishers on the philosophical questions between humans and AI.',
     main: `    <section class="page-header">
       <div class="container">
+        <img class="page-banner" src="images/reading-room-banner.jpg" width="1680" height="614" alt="A kitten reaching its paw toward a hand made of glowing threads">
         <div class="eyebrow"><span class="dot"></span>Reading Room</div>
         <h1>Questions Between Humans and AI</h1>
         <p>
