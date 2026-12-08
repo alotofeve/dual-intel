@@ -1,0 +1,8 @@
+# Server settings for dual-intel.com (Hostinger).
+# "no-cache" lets browsers keep a page but makes them ask for a newer one on
+# each visit, so updates show up without a hard refresh.
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
