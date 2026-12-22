@@ -3,3 +3,6 @@ Thumbs.db
 DEPLOYMENT.md
 .claude/
 *.xcf
+
+# local-only dev tools and tests
+dev/

@@ -1,0 +1,7 @@
+# Bureau images change rarely, so let browsers keep them for a month.
+# If you replace an image, give the new file a new name so visitors get it.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 1 month"
+</IfModule>
