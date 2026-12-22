@@ -13,9 +13,9 @@
  * Reading Room (articles republished from other publishers):
  * reads every reading-posts/*.html (files starting with "_" are skipped) and writes:
  *   - reading/<slug>.html    one page per article (pages with no source are deleted)
- *   - reading-room.html      the list of all articles
+ *   - reading-room.html      all articles, grouped by topic
  *   - three cards in index.html, between LATEST:START / LATEST:END:
- *     up to two Reading Room articles, then Insights
+ *     the newest Reading Room article of each topic, then Insights
  *
  * Article format: see reading-posts/_template.html
  *
@@ -37,13 +37,20 @@ const READING_OUT = path.join(ROOT, 'reading');
 const READING_INDEX = path.join(ROOT, 'reading-room.html');
 const HOME_FILE = path.join(ROOT, 'index.html');
 
+// Reading Room sections, in page order. An article with no topic goes in the first.
+const TOPICS = [
+  { id: 'philosophy', label: 'Philosophy', heading: 'Questions between humans and AI' },
+  { id: 'neuroscience', label: 'Neuroscience', heading: 'Latest findings about the brain' },
+];
+const topicLabel = (p) => TOPICS.find((t) => t.id === p.topic).label;
+
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // ---------- front matter ----------
 
-const FIELDS = ['title', 'date', 'summary', 'category', 'author', 'linkedin', 'source', 'source_url', 'note', 'question'];
+const FIELDS = ['title', 'date', 'summary', 'category', 'author', 'linkedin', 'source', 'source_url', 'note', 'question', 'topic'];
 // These may run over several lines, one paragraph (or numbered item) per line.
 const LONG_FIELDS = ['summary', 'note', 'question'];
 
@@ -88,6 +95,8 @@ function parsePost(file) {
 function parseArticle(file) {
   const meta = parseFile(READING_SRC, file, ['title', 'date', 'summary', 'author', 'source', 'source_url']);
   if (!/^https?:\/\//.test(meta.source_url)) throw new Error(`${file}: source_url must start with http:// or https://`);
+  meta.topic = (meta.topic || TOPICS[0].id).toLowerCase();
+  if (!TOPICS.some((t) => t.id === meta.topic)) throw new Error(`${file}: topic must be ${TOPICS.map((t) => t.id).join(' or ')}`);
   // The page header already shows the title, so drop a headline that opens the pasted HTML.
   meta.body = meta.body.replace(/^(\s*<!--[\s\S]*?-->)*\s*<h1\b[\s\S]*?<\/h1>/i, '').trim();
   if (!meta.body) throw new Error(`${file}: no article HTML below the front matter`);
@@ -274,7 +283,7 @@ function renderArticle(p) {
     head: `\n  <link rel="canonical" href="${esc(p.source_url)}">`,
     main: `    <section class="page-header">
       <div class="container">
-        <div class="eyebrow"><span class="dot"></span>Reading Room</div>
+        <div class="eyebrow"><span class="dot"></span>Reading Room · ${topicLabel(p)}</div>
         <h1>${esc(p.title)}</h1>
         <p class="article-meta">By ${esc(p.author)} · Originally published by <a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(p.source)}</a></p>
       </div>
@@ -299,37 +308,57 @@ function renderArticleCard(p) {
 }
 
 function renderReadingRoom(articles) {
-  const list = articles.length
-    ? articles.map((p) => indent(renderArticleCard(p), 8)).join('\n\n')
-    : '        <p class="disclaimer">Our first selections are coming soon.</p>';
+  const section = (t) => {
+    const found = articles.filter((p) => p.topic === t.id);
+    const list = found.length
+      ? found.map((p) => indent(renderArticleCard(p), 10)).join('\n\n')
+      : '          <p class="disclaimer">Our first selections are coming soon.</p>';
+    return `    <section class="section reading-topic" id="${t.id}">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-label">${t.label}</span>
+          <h2>${t.heading}</h2>
+        </div>
+
+        <div class="card-list">
+${list}
+        </div>
+      </div>
+    </section>`;
+  };
+  const jumps = TOPICS.map((t) => `          <a class="btn btn-sm btn-secondary" href="#${t.id}">${t.label}</a>`).join('\n');
   return renderPage({
     up: '',
     active: 'reading-room.html',
     title: 'Reading Room',
-    description: 'Selected writing from other publishers on the philosophical questions between humans and AI.',
+    description: 'Selected writing from other publishers on philosophy, neuroscience and AI.',
     main: `    <section class="page-header">
       <div class="container">
         <img class="page-banner" src="images/reading-room-banner.jpg" width="1680" height="614" alt="A kitten reaching its paw toward a hand made of glowing threads">
         <div class="eyebrow"><span class="dot"></span>Reading Room</div>
-        <h1>Questions Between Humans and AI</h1>
+        <h1>Minds, Brains and Machines</h1>
         <p>
-          Selected writing from other publishers on mind, meaning, and machines, republished with credit
+          Selected writing from other publishers on philosophy and neuroscience, republished with credit
           to its authors. Our own writing lives in <a href="insights.html">Insights</a>.
         </p>
+        <div class="topic-links">
+${jumps}
+        </div>
       </div>
     </section>
 
-    <section class="section">
-      <div class="container card-list">
-${list}
-      </div>
-    </section>`,
+${TOPICS.map(section).join('\n\n')}`,
   });
 }
 
 // Insights cards are read from insights.html so hand-written ones are included.
 function renderLatestBlock(articles) {
-  const picked = articles.slice(0, 2).map((p) => renderArticleCard({ ...p, author: p.source, source: 'Reading Room' }));
+  // One card per topic; a topic with no articles leaves its place to the next newest.
+  const newest = TOPICS.map((t) => articles.find((p) => p.topic === t.id)).filter(Boolean);
+  const picked = newest
+    .concat(articles.filter((p) => !newest.includes(p)))
+    .slice(0, 2)
+    .map((p) => renderArticleCard({ ...p, author: p.source, source: topicLabel(p) }));
   const cardPattern = /<a class="card article-card" href="[^"]+">\s*<div class="article-meta">[\s\S]*?<\/a>/g;
   const insights = (fs.readFileSync(INDEX_FILE, 'utf8').match(cardPattern) || []).map((card) =>
     card
@@ -346,7 +375,7 @@ function renderLatestBlock(articles) {
   <div class="container">
     <div class="section-header">
       <span class="section-label">Latest thinking</span>
-      <h2>Questions between humans and AI</h2>
+      <h2>Minds, brains and AI</h2>
       <p>Our own writing in <a href="insights.html">Insights</a>, and selected pieces in the <a href="reading-room.html">Reading Room</a>.</p>
     </div>
 

@@ -918,6 +918,23 @@ a:hover {
   }
 }
 
+.topic-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* Keep a jumped-to heading clear of the sticky menu. */
+.reading-topic {
+  scroll-margin-top: 80px;
+}
+
+.reading-topic + .reading-topic {
+  border-top: 1px solid var(--border);
+  padding-top: 56px;
+}
+
 .editor-note {
   border-left: 3px solid var(--primary);
   background: var(--card-soft);
