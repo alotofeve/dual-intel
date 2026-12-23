@@ -45,7 +45,7 @@ const SUN=/\bsun(light|shine|beam|burn|rise|set|screen|ny|room)?\b|beach|dayligh
 const endings=[
 ['You may put this down now.','The Bureau counts small steps. Even the quiet ones.',`Take the good parts with you into ${YEAR+1}.`],
 [`Entry into ${YEAR+1} is hereby authorized.`,'No further paperwork is required this calendar year.','All late fees are payable in imaginary currency.'],
-['I would lecture you, but I am due for a nap.','This concludes our most productive eleven seconds.','Please leave by the door. I will want it opened again.']]
+['Do not file this again. The Bureau will remember.','Your file is closed. So is this conversation.','Leave by the door. Do not return with excuses.']]
 const QM=33,QQ=4
 function paintQR(g,x,y,px){const t=(QM+2*QQ)*px;g.fillStyle='#fff';g.fillRect(x,y,t,t);g.fillStyle='#142c23'
 codes[+live].forEach((row,r)=>[...row].forEach((v,c)=>{if(+v)g.fillRect(x+(QQ+c)*px,y+(QQ+r)*px,px,px)}))}
@@ -62,14 +62,28 @@ function verdict(){let [a,b,c]=answers,r=a===3?6:c===1?2:c===2?5:a===4?7:a===1?1
 function rule(appeal){
 portrait(appeal?'approved':'director');if(!appeal)warm(['welcome'])
 let [,b]=answers,[result,title]=verdict()
-let reason=[
+let reason=[[
+['The Department of Perfect Timing has not opened yet, which is not your fault. Your extension is granted, with warm regards.',`Your project was bumped from the queue, as good projects often are. It keeps a cozy place at the front for ${YEAR+1}.`][b-1],
+['The unopened package is a lovely strategic reserve. Procurement is complete, and the Bureau is proud of you.','Your open tab has become a research facility. It has worked hard, and you may close it now.','One use was a brave pilot program. The pilot has concluded, and it went well.'][b],
+['You have outgrown this ambition, and that is allowed. No forwarding address is needed. We wish you well.','A goal may be returned without a receipt, even after much thought. The Bureau understands.','You have kindly resigned from this ambition. Notice is waived, and so is any guilt.'][id%3],
+'The project is now “A Year of Thinking About It.” Thinking counts, and all requirements have been met.',
+'Real life arrived without an appointment. You were right to attend to it, and the Bureau is not worried.',
+'The file has gone to Future You, who is rested, patient, and quite likely to say thank you.',
+'You finished. The Bureau has no minimum size for victories, and you should be proud of this one.',''],[
 ['The Department of Perfect Timing has yet to open. Your extension is granted pending its arrival.',`Your project was bumped from the queue. It keeps its place at the front for ${YEAR+1}.`][b-1],
 ['The unopened package has been classified as a strategic reserve. Procurement is complete.','Your open tab has been granted permanent status as a research facility. You may close it now.','One use constitutes a pilot program. The pilot program has successfully concluded.'][b],
 ['The applicant has outgrown this ambition. No forwarding address is required.','A goal may be returned without a receipt, even after considerable thought.','The applicant has resigned from this ambition. Two weeks’ notice is waived.'][id%3],
 'The project has been renamed “A Year of Thinking About It.” All requirements have been met.',
 'Real life appeared without an appointment. The applicant is excused for attending to it.',
 'The file has been sent to Future You, who retains the right to pretend it went to spam.',
-'The applicant admits to finishing. The Bureau has no minimum size requirement for victories.',''][result]
+'The applicant admits to finishing. The Bureau has no minimum size requirement for victories.',''],[
+['The Department of Perfect Timing is closed, as is your calendar. Extension granted. The Bureau has stopped being surprised.',`Your project was bumped from the queue. So was your attention. It keeps its place for ${YEAR+1}. The Bureau has seen this film.`][b-1],
+['An unopened package is not an achievement. It is a purchase. The Bureau will call it a reserve. Do not ask again.','Your open tab has outlived your resolve. It is now a research facility. Close it. Mercifully.','One use is not a habit. It is a pilot program. The pilot is concluded. The results were not promising.'][b],
+['The applicant has outgrown this ambition, or abandoned it. The Bureau did not check and does not mind. No forwarding address.','Goal returned without a receipt. It was never going to be used. The Bureau saw that in the first week.','The applicant has resigned from this ambition. It had already stopped returning calls. Notice is waived.'][id%3],
+'The project is now “A Year of Thinking About It.” A short title for a long year. All requirements met. Barely.',
+'Real life appeared without an appointment and won. The applicant is excused. The applicant is not forgotten.',
+'The file has gone to Future You, who has been warned and is already tired. Future You was not consulted.',
+'The applicant admits to finishing. It is small. The Bureau will allow it once, and is watching.',],][tone][result]
 if(appeal){
 title=['Full Clearance on Appeal','Sentence Commuted to a Nap','Case Buried in Good Soil'][appeal-1]
 reason=['The applicant completed an entire appeal. This is conclusive evidence of follow-through.','The lower office overlooked the importance of rest. The applicant may select a sunny spot.','The original deadline was planted upside down. The applicant is free to grow at their own pace.'][appeal-1]}
@@ -79,7 +93,7 @@ const s=hide?'[statement withheld]':statement
 if(result!==7)return 'Statement “'+s+'” filed. '+base
 const hit=hide?0:RULINGS.find(r=>r[0].test(statement))
 if(hit)return '“'+s+'” '+hit[1]
-return ['Your statement, “'+s+'”, was read aloud to an empty room. No objections were received.','The Bureau has reviewed “'+s+'” and finds it to be a statement. It has been stamped accordingly.','“'+s+'” is hereby accepted as filed. Explanations need not be good. They only need to be on paper.'][id%3]}
+return [['Your statement, “'+s+'”, was read aloud with great care. The room was empty, but it listened.','The Bureau has reviewed “'+s+'” and finds it a lovely statement. It has been stamped with affection.','“'+s+'” is accepted as filed. Explanations need not be good, and yours is welcome here.'],['Your statement, “'+s+'”, was read aloud to an empty room. No objections were received.','The Bureau has reviewed “'+s+'” and finds it to be a statement. It has been stamped accordingly.','“'+s+'” is hereby accepted as filed. Explanations need not be good. They only need to be on paper.'],['Your statement, “'+s+'”, was read aloud to an empty room. The room asked for a transfer.','The Bureau has reviewed “'+s+'” and finds it to be a statement. That is the kindest thing we can say.','“'+s+'” is accepted as filed. Explanations need not be good, which is fortunate, because this is not.']][tone][id%3]}
 reason=note()
 let sign=appeal?'Deputy Radish':'M. Whiskers',role=appeal?'Office of Root Appeals':'Director · Feline Division',serial=YEAR+'-'+id+(appeal?'–A':''),closing=!appeal&&SUN.test(goal)?'Ruling issued from a darkened room. Please mind the blinds.':appeal&&SALAD.test(goal)?'Stamped at a safe distance from the salad bar.':endings[tone][id%3]
 show(`<article><img src="frame.webp" alt=""><svg><use href="#seal"/></svg><small>Bureau of Unfinished Business<br>Case ${serial}</small><h2>${title}</h2><div id="who"></div><i id="goalline"></i><p id="why">${esc(reason)}</p><p>${esc(closing)}</p><mark>CLEARED</mark><p><em>${sign}</em><br><small>${role}<br>${url.slice(8,-1)}</small></p><canvas width="328" height="328" aria-label="QR code for ${url}"></canvas></article>
@@ -144,7 +158,7 @@ const i=f.querySelector('img'),c=f.querySelector('figcaption'),[src,alt,cap]=POR
 const swap=()=>{if(f.dataset.k!==k)return;i.src=src;i.alt=alt;c.textContent=cap;i.style.opacity=1}
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)return swap()
 i.style.opacity=0;const pre=new Image();pre.onload=pre.onerror=()=>setTimeout(swap,120);pre.src=src}
-const NOTES=['“Handled with unusual gentleness.” Deputy Radish suspects a sunbeam was involved.','“Procedure followed to the letter.” Then the Director fell asleep on the letter.','“Dismissed briskly.” A nap was already on the schedule.']
+const NOTES=['“Handled with unusual gentleness.” Deputy Radish suspects a sunbeam was involved.','“Procedure followed to the letter.” Then the Director fell asleep on the letter.','“Dismissed without reading.” A nap was already on the schedule.']
 /* five variants per ground, picked by case number; g = the applicant’s goal, t = the original ruling, nm = their name if given */
 const HEARING=[
 [(g,t,nm)=>`“Wait. You completed the form? All of it?” Deputy Radish checks it twice, and once upside down. “The Director ruled <b>${t}</b>, but nobody has finished an appeal form in three growing seasons. I accept this as proof.”`,
