@@ -102,7 +102,9 @@ show(`<article><img src="frame.webp" alt=""><svg><use href="#seal"/></svg><small
 <aside><button class="secondary" id="invite">Invite a friend</button><button class="secondary" onclick="${appeal?'rule(0)':'appeals()'}">${appeal?'Original ruling':'Appeal to Deputy Radish'}</button><button class="secondary" onclick="newCase()">New case</button></aside><div id="message" role="status"></div>`)
 const get=k=>document.getElementById(k),n=d.querySelector('input'),qr=d.querySelector('canvas'),m=get('message'),frame=d.querySelector('article img')
 paintQR(qr.getContext('2d'),0,0,8)
-const prep=()=>ready||(ready=frame.decode().then(()=>new Promise(r=>render().toBlob(r))).then(b=>{if(!b)throw Error('no image');return new File([b],'Bureau-'+serial.replace('–','-')+'.png',{type:'image/png'})}))
+let jpg
+/* Save PNG gets the full-quality file (about 4.8 MB). Share gets a JPEG of the same canvas (about 1 MB): some share targets, WeChat on iPhone for one, fail on very large images */
+const prep=()=>ready||(ready=frame.decode().then(()=>new Promise(r=>{const c=render(),bin=atob(c.toDataURL('image/jpeg',.88).split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<a.length;i++)a[i]=bin.charCodeAt(i);jpg=new File([a],'Bureau-'+serial.replace('–','-')+'.jpg',{type:'image/jpeg'});c.toBlob(r)})).then(b=>{if(!b)throw Error('no image');return new File([b],'Bureau-'+serial.replace('–','-')+'.png',{type:'image/png'})}))
 const stale=()=>{ready=null;clearTimeout(timer);timer=setTimeout(()=>prep().catch(()=>{ready=null}),600)}
 n.value=name;n.oninput=()=>{name=n.value;get('who').textContent=name?'Issued to '+name:'';stale()};n.oninput()
 const hid=get('hide'),paintGoal=()=>{get('goalline').textContent=hide?'(A private matter)':'“'+goal+'”';get('why').textContent=reason=note()}
@@ -136,7 +138,8 @@ line(sign,1190,52,'italic');line(role.toUpperCase(),1247,27);line(url.slice(8,-1
 paintQR(g,1400,1045,6);return paper}
 async function exportImage(share){try{
 let file=await prep()
-if(share&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return;if(e.name!=='NotAllowedError')throw e}}
+const sf=jpg||file
+if(share&&navigator.canShare?.({files:[sf]})){try{await navigator.share({files:[sf]});return}catch(e){if(e.name==='AbortError')return;if(e.name!=='NotAllowedError')throw e}}
 let a=document.createElement('a');a.download=file.name;a.href=URL.createObjectURL(file);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 m.textContent=share?'Direct sharing unavailable. Send the saved PNG to a friend.':'Certificate prepared for download.'
 }catch(e){ready=null;m.textContent='Please use Print / PDF on this device.'}}
