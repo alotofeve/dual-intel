@@ -30,6 +30,7 @@ const pets=[
 ['Sunny','the daisy duck','Finds a reason to celebrate on a Tuesday.','Mistakes every candle for a birthday.'],
 ['Roo','the tiny lion','Lends you a roar for difficult conversations.','Needs an escort past the vacuum cleaner.']]
 const lucky=['A very serious piggy bank.','A map folded the wrong way.','A note saved in a coat pocket.','One perfectly cool pillow.','A crayon worn down to a stub.','An unnecessarily expensive notebook.','A party hat kept just in case.','A brave pair of yellow socks.']
+const gifts=['A little more than enough.','A reason to take the long way.','Someone who saves you a seat.','One nap with no guilt.','A good idea before breakfast.','The sense to sleep on it.','A laugh at just the right moment.','Five brave seconds when you need them.']
 const box=document.querySelector('section'),pic=document.querySelector('img'),tag=document.querySelector('figcaption')
 let picks=[],pet,clip
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -53,7 +54,7 @@ function home(){
 if(clip){clip.pause();clip.removeAttribute('src');clip.load();clip.remove();clip=null}
 frame.className=''
 picks=[];pic.src='0.webp';pic.alt='A speckled wish egg';pic.className='';tag.textContent='Who’s in there?'
-box.innerHTML='<small>✦ A little New Year ritual</small><h1>Hatch Your <i>2027</i></h1><p>Pick three wishes, biggest first. Your biggest decides who hatches. The other two bring its power and lucky object.</p><div class="line">Your wishes <output>0 / 3</output></div><div class="grid">'+wishes.map((w,i)=>'<button aria-pressed="false" onclick="pick('+i+')"><span>'+['✦','✈','♥','☾','✿','✧','☀','⚑'][i]+'</span>'+w+'</button>').join('')+'</div><button class="go" disabled onclick="hatch()">Pick 3 wishes</button>'
+box.innerHTML='<small>✦ A little New Year ritual</small><h1>Hatch Your <i>2027</i></h1><p>Pick three wishes, biggest first. Your biggest decides who hatches. The other two bring a gift and a lucky object.</p><div class="line">Your wishes <output>0 / 3</output></div><div class="grid">'+wishes.map((w,i)=>'<button aria-pressed="false" onclick="pick('+i+')"><span>'+['✦','✈','♥','☾','✿','✧','☀','⚑'][i]+'</span>'+w+'</button>').join('')+'</div><button class="go" disabled onclick="hatch()">Pick 3 wishes</button>'
 }
 function pick(i){
 picks=picks.includes(i)?picks.filter(x=>x!==i):[...picks,i]
@@ -63,10 +64,10 @@ let go=box.querySelector('.go');go.disabled=picks.length!==3;go.textContent=go.d
 tag.textContent=['Who’s in there?','It’s getting warm…','Did it just move?','Ready to hatch!'][picks.length]
 }
 function hatch(){
-// First wish picks the creature, second its power, third its lucky object.
-const [name,type,,flaw]=pets[picks[0]]
-pet={name,type,power:pets[picks[1]][2],flaw,charm:lucky[picks[2]]}
-const {power,charm}=pet
+// First wish picks the creature, second its gift, third its lucky object.
+const [name,type,power,flaw]=pets[picks[0]]
+pet={name,type,power,flaw,gift:gifts[picks[1]],charm:lucky[picks[2]]}
+const {gift,charm}=pet
 box.querySelectorAll('button').forEach(b=>b.disabled=true);pic.className='shake';tag.textContent='Tap, tap, crack…'
 scrollTo(0,0)
 let base=name==='Professor Bean'?'Prof_Bean':name
@@ -78,7 +79,7 @@ if(!reduced.matches)clip.src=clip.dataset.src
 Promise.all([art.decode(),new Promise(r=>setTimeout(r,880))]).then(()=>{
 frame.className='ready';frame.append(clip)
 pic.src=art.src;pic.alt=name+' '+type;pic.className='pop';tag.textContent=type
-box.innerHTML='<small>Your 2027 guardian</small><h1>Meet <i>'+name+'</i></h1><p>'+picks.map(i=>wishes[i]).join(' · ')+'</p><button id="play" onclick="animateGuardian()">▶ Play animation</button><article><b>Special power</b>'+power+'</article><article><b>One tiny weakness</b>'+flaw+'</article><article><b>Lucky object</b>'+charm+'</article><button class="go" onclick="save()">Save my card ↓</button><div class="line"><button class="plain" onclick="home();scrollTo(0,0)">Hatch another</button><button class="plain" onclick="save(true)">Share card ↗</button></div><div role="status"></div>';box.focus({preventScroll:true});scrollTo(0,0)
+box.innerHTML='<small>Your 2027 guardian</small><h1>Meet <i>'+name+'</i></h1><p>'+picks.map(i=>wishes[i]).join(' · ')+'</p><button id="play" onclick="animateGuardian()">▶ Play animation</button><article><b>Special power</b>'+power+'</article><article><b>One tiny weakness</b>'+flaw+'</article><article><b>Brings you</b>'+gift+'</article><article><b>Lucky object</b>'+charm+'</article><button class="go" onclick="save()">Save my card ↓</button><div class="line"><button class="plain" onclick="home();scrollTo(0,0)">Hatch another</button><button class="plain" onclick="save(true)">Share card ↗</button></div><div role="status"></div>';box.focus({preventScroll:true});scrollTo(0,0)
 if(!reduced.matches)animateGuardian()
 }).catch(()=>{home();tag.textContent='Please try again'})
 }
@@ -88,7 +89,7 @@ g.fillStyle='#fff9ec';g.fillRect(0,0,1080,1350);g.strokeStyle='#ba4936';g.lineWi
 function line(s,y,z,color='#482b35'){g.fillStyle=color;g.textAlign='center';g.font='bold '+z+'px Georgia';g.fillText(s,540,y,940)}
 line('✦   MY 2027 GUARDIAN   ✦',125,36,'#b74232')
 g.save();g.beginPath();g.roundRect(250,160,580,580,116);g.clip();g.drawImage(pic,250,160,580,580);g.restore()
-line(pet.name,834,92);line(pet.type,890,42);line(picks.map(i=>wishes[i]).join('  ·  '),965,38,'#b74232');line('Power: '+pet.power,1045,32);line('Weakness: '+pet.flaw,1105,32);line('Lucky object: '+pet.charm,1165,32);line('Hatch Your 2027   •   '+'dual-intel.com/hatch/',1250,32)
+line(pet.name,834,92);line(pet.type,890,42);line(picks.map(i=>wishes[i]).join('  ·  '),960,38,'#b74232');line('Power: '+pet.power,1028,30);line('Weakness: '+pet.flaw,1078,30);line('Brings you: '+pet.gift,1128,30);line('Lucky object: '+pet.charm,1178,30);line('Hatch Your 2027   •   '+'dual-intel.com/hatch/',1250,32)
 let blob=await new Promise(r=>c.toBlob(r)),file=new File([blob],'my-2027.png',{type:'image/png'})
 if(share&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Hatch Your 2027'});return}catch(e){if(e.name==='AbortError')return}}
 let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);if(share)box.querySelector('[role=status]').textContent='Share the downloaded PNG from your device.'
