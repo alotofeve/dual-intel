@@ -104,19 +104,28 @@ if(!reduced.matches)animateGuardian()
 }
 const link='https://dual-intel.com/hatch/'
 async function share(){
-const url=link+'g/'+slugs[picks[0]]+'/?w='+picks.join(''),text='Meet '+pet.name+', my 2027 guardian.'
+const url=link+'g/'+slugs[picks[0]]+'/?w='+picks.join(''),text='Meet '+pet.name+', my 2027 guardian. '+url
 const status=box.querySelector('[role=status]')
-if(navigator.share){try{await navigator.share({title:'Hatch Your 2027',text,url});return}catch(e){if(e.name==='AbortError')return}}
-try{await navigator.clipboard.writeText(text+' '+url);status.textContent='Link copied. Paste it to a friend.'}catch(e){status.textContent='Copy this link: '+url}
+const file=new File([await card()],'my-2027.png',{type:'image/png'})
+if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Hatch Your 2027',text});return}catch(e){if(e.name==='AbortError')return}}
+await save()
+status.textContent='Card saved. Send the picture to a friend.'
 }
-async function save(){
-let c=document.createElement('canvas');c.width=1080;c.height=1350;let g=c.getContext('2d')
-g.fillStyle='#fff9ec';g.fillRect(0,0,1080,1350);g.strokeStyle='#ba4936';g.lineWidth=4;g.strokeRect(38,38,1004,1274)
+async function card(){
+const qr=new Image();qr.src='qr.png';await qr.decode()
+let c=document.createElement('canvas');c.width=1080;c.height=1500;let g=c.getContext('2d')
+g.fillStyle='#fff9ec';g.fillRect(0,0,1080,1500);g.strokeStyle='#ba4936';g.lineWidth=4;g.strokeRect(38,38,1004,1424)
 function line(s,y,z,color='#482b35'){g.fillStyle=color;g.textAlign='center';g.font='bold '+z+'px Georgia';g.fillText(s,540,y,940)}
 line('✦   MY 2027 GUARDIAN   ✦',125,36,'#b74232')
 g.save();g.beginPath();g.roundRect(250,160,580,580,116);g.clip();g.drawImage(pic,250,160,580,580);g.restore()
-line(pet.name,834,92);line(pet.type,890,42);line(picks.map(i=>wishes[i]).join('  ·  '),960,38,'#b74232');line('Power: '+pet.power,1028,30);line('Weakness: '+pet.flaw,1078,30);line('Brings you: '+pet.gift,1128,30);line('Lucky object: '+pet.charm,1178,30);line('Hatch Your 2027   •   '+'dual-intel.com/hatch/',1250,32)
-let blob=await new Promise(r=>c.toBlob(r))
+line(pet.name,834,92);line(pet.type,890,42);line(picks.map(i=>wishes[i]).join('  ·  '),960,38,'#b74232');line('Power: '+pet.power,1028,30);line('Weakness: '+pet.flaw,1078,30);line('Brings you: '+pet.gift,1128,30);line('Lucky object: '+pet.charm,1178,30);g.fillStyle='#fff';g.fillRect(190,1215,210,210);g.imageSmoothingEnabled=false;g.drawImage(qr,200,1225,190,190)
+g.fillStyle='#482b35';g.textAlign='left'
+g.font='bold 36px Georgia';g.fillText('Long-press or scan',440,1280);g.fillText('to hatch yours',440,1328)
+g.font='bold 30px Georgia';g.fillStyle='#b74232';g.fillText('dual-intel.com/hatch/',440,1385)
+return new Promise(r=>c.toBlob(r))
+}
+async function save(){
+const blob=await card()
 let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-2027.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 // A friend's link: ?w= holds their three wishes in order.
