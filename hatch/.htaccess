@@ -1,0 +1,8 @@
+# Hatch media changes rarely, so let browsers keep it for a month.
+# If you replace a file, give the new one a new name so visitors get it.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType video/mp4 "access plus 1 month"
+</IfModule>

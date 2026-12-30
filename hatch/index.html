@@ -1,0 +1,97 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Hatch Your 2027 · Dual Intelligence</title><meta name="description" content="Pick three wishes and hatch a little guardian for 2027. A free New Year ritual from Dual Intelligence."><meta property="og:title" content="Hatch Your 2027"><meta property="og:description" content="Pick three wishes and hatch a little guardian for 2027. A free New Year ritual from Dual Intelligence."><meta property="og:type" content="website"><meta property="og:url" content="https://dual-intel.com/hatch/"><meta property="og:image" content="https://dual-intel.com/hatch/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Felt creatures: a dragon, a fox, a duck and a lion."><meta name="twitter:card" content="summary_large_image"><link rel=icon href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Ccircle cx='30' cy='30' r='30' fill='%23ac392c'/%3E%3Cpath d='M30 11C20 11 14 27 14 35a16 15 0 0 0 32 0C46 27 40 11 30 11' fill='%23fff9ec'/%3E%3Cpath d='M15 33l8 5 7-6 7 6 8-5' fill='none' stroke='%23ac392c' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff9ec;color:#482b35;font:17px/1.45 system-ui,sans-serif;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto}header,footer,main{width:min(1060px,90%);margin:auto}header,footer,.line{display:flex;justify-content:space-between;align-items:center}header,footer{padding:22px 0;font-size:13px}header{border-bottom:1px dashed #ccae93}header b{font:bold 22px Georgia}a{color:inherit}main{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding:35px 0}figure{margin:0;position:relative;background:#ffe6b8;border-radius:48% 48% 42% 42%;background:radial-gradient(ellipse,#fff6d9,#ffdfab);text-align:center}img{width:100%;display:block;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse,#000 58%,transparent 72%)}figure:before,figure:after{content:'✦';position:absolute;font-size:48px;color:#c14a39;left:6%;top:12%;transform:rotate(-15deg)}figure:after{left:89%;top:64%;color:#9961a6}figcaption{position:absolute;bottom:1%;width:100%;font:bold italic 18px Georgia}h1{font:bold clamp(48px,5.5vw,82px)/.97 Georgia;letter-spacing:-.055em;margin:14px 0}i{color:#b74232}p{max-width:410px;margin:16px 0 24px}small,.line{font:bold 12px monospace;text-transform:uppercase;letter-spacing:1.5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 22px}button{cursor:pointer;color:inherit;border:1px solid #dbc8b4;border-radius:17px;background:#fffef9;padding:13px;font:bold 16px system-ui}button:hover:enabled{border-color:#b74232}button[aria-pressed=true]{background:#ffe0cf;border-color:#c85540}button span{color:#b74232;margin-right:8px}.go{background:#ac392c;color:white;width:100%;border:none;border-radius:30px;padding:17px;box-shadow:0 4px #752e29}.go:disabled{background:#ebdaca;color:#735849;box-shadow:none;cursor:default}.plain{border:0;background:none;font-size:14px;text-decoration:underline}footer{border-top:1px dashed #ccae93}article{padding:14px 0;border-top:1px dashed #ccae93}article b{display:block;font:italic bold 21px Georgia}section:focus{outline:none}.shake{animation:wobble .22s 4 alternate}.pop{animation:pop .5s}@keyframes wobble{to{transform:rotate(6deg) scale(.94)}}@keyframes pop{from{transform:scale(.6)}65%{transform:scale(1.06)}}
+@media(max-width:720px){main{display:block;padding:16px 0;text-align:center}figure{width:min(49vw,205px);margin:auto auto 18px}figcaption{font-size:13px;bottom:-4px}figure:before,figure:after{font-size:26px}header,footer{padding:12px 0;font-size:11px}header b{font-size:18px}p{margin:10px auto 16px;font-size:15px}button{padding:10px 3px;font-size:14px}.grid{gap:7px;margin:8px 0 14px}h1{font-size:43px;margin:8px 0}small{font-size:10px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+figure.ready{background:none}
+.ready:before,.ready:after{display:none}
+.ready img,video{border-radius:22%;mask-image:none;mix-blend-mode:normal}
+video{position:absolute;inset:0;width:100%;opacity:0}
+.ready figcaption{bottom:0;transform:translateY(38%);width:max-content;left:0;right:0;margin:auto;background:#fff9ec;padding:5px 16px;border-radius:25px}
+#play{padding:7px 14px;font-size:13px;margin:0 0 14px;border-radius:24px}
+@media(max-width:720px){.ready{width:min(59vw,255px);margin-bottom:24px}}
+figcaption{z-index:1}
+.grid button{position:relative}
+.grid button:disabled{opacity:.4;cursor:default}
+.grid button[data-rank]:after{content:attr(data-rank);position:absolute;top:50%;right:10px;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:#ac392c;color:#fff;font:bold 12px/20px system-ui}
+</style>
+<header><b>✳ Wish Hatchery</b><small>New Year ’27</small></header>
+<main><figure><img id="pic" src="0.webp" alt="A speckled wish egg"><figcaption id="tag">Who’s in there?</figcaption></figure><section tabindex="-1" aria-live="polite"></section></main>
+<footer><span>Made by <a href="https://dual-intel.com/">Dual Intelligence</a></span><span>8 little guardians</span></footer>
+<script>
+const wishes=['Prosperity','Adventure','Love','Rest','Creativity','Wisdom','Joy','Courage']
+const pets=[
+['Penny','the pocket dragon','Finds forgotten cash in winter coats.','Spends it all on shiny buttons.'],
+['Pip','the wandering penguin','Turns wrong turns into tiny adventures.','Packs twelve scarves for every trip.'],
+['Clover','the love bunny','Knows exactly when to send a hug.','Falls in love with every snowman.'],
+['Miso','the dream kitten','Guards your evenings from “one last email.”','Snores in three different keys.'],
+['Fig','the studio fox','Rescues brilliant ideas from the shower.','Keeps painting on the furniture.'],
+['Professor Bean','the bookish capybara','Finds the sentence you needed most.','Uses toast as a bookmark.'],
+['Sunny','the daisy duck','Finds a reason to celebrate on a Tuesday.','Mistakes every candle for a birthday.'],
+['Roo','the tiny lion','Lends you a roar for difficult conversations.','Needs an escort past the vacuum cleaner.']]
+const lucky=['A very serious piggy bank.','A map folded the wrong way.','A note saved in a coat pocket.','One perfectly cool pillow.','A crayon worn down to a stub.','An unnecessarily expensive notebook.','A party hat kept just in case.','A brave pair of yellow socks.']
+const box=document.querySelector('section'),pic=document.querySelector('img'),tag=document.querySelector('figcaption')
+let picks=[],pet,clip
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const frame=pic.parentElement
+function animateGuardian(){
+ const v=clip, button=document.querySelector('#play')
+ if(!v||!button)return
+ function reset(){
+  v.style.opacity=0
+  button.textContent='↻ Replay animation'
+ }
+ v.onended=reset
+ v.onplaying=()=>{v.style.opacity=1;button.textContent='Ⅱ Pause'}
+ v.onerror=()=>{reset();button.hidden=true}
+ if(!v.paused){v.pause();button.textContent='▶ Resume';return}
+ if(!v.hasAttribute('src'))v.src=v.dataset.src
+ button.textContent='Loading…'
+ v.play().catch(()=>{reset();button.textContent='▶ Play animation'})
+}
+function home(){
+if(clip){clip.pause();clip.removeAttribute('src');clip.load();clip.remove();clip=null}
+frame.className=''
+picks=[];pic.src='0.webp';pic.alt='A speckled wish egg';pic.className='';tag.textContent='Who’s in there?'
+box.innerHTML='<small>✦ A little New Year ritual</small><h1>Hatch Your <i>2027</i></h1><p>Pick three wishes, biggest first. Your biggest decides who hatches. The other two bring its power and lucky object.</p><div class="line">Your wishes <output>0 / 3</output></div><div class="grid">'+wishes.map((w,i)=>'<button aria-pressed="false" onclick="pick('+i+')"><span>'+['✦','✈','♥','☾','✿','✧','☀','⚑'][i]+'</span>'+w+'</button>').join('')+'</div><button class="go" disabled onclick="hatch()">Pick 3 wishes</button>'
+}
+function pick(i){
+picks=picks.includes(i)?picks.filter(x=>x!==i):[...picks,i]
+box.querySelectorAll('.grid button').forEach((b,j)=>{b.setAttribute('aria-pressed',picks.includes(j));b.disabled=picks.length===3&&!picks.includes(j);picks.includes(j)?b.dataset.rank=picks.indexOf(j)+1:delete b.dataset.rank})
+box.querySelector('output').textContent=picks.length+' / 3'
+let go=box.querySelector('.go');go.disabled=picks.length!==3;go.textContent=go.disabled?'Pick '+(3-picks.length)+' more':'Hatch my egg  →'
+tag.textContent=['Who’s in there?','It’s getting warm…','Did it just move?','Ready to hatch!'][picks.length]
+}
+function hatch(){
+// First wish picks the creature, second its power, third its lucky object.
+const [name,type,,flaw]=pets[picks[0]]
+pet={name,type,power:pets[picks[1]][2],flaw,charm:lucky[picks[2]]}
+const {power,charm}=pet
+box.querySelectorAll('button').forEach(b=>b.disabled=true);pic.className='shake';tag.textContent='Tap, tap, crack…'
+scrollTo(0,0)
+let base=name==='Professor Bean'?'Prof_Bean':name
+let art=new Image();art.src=base+'.webp'
+clip=document.createElement('video')
+clip.muted=true;clip.playsInline=true;clip.setAttribute('aria-hidden','true')
+clip.dataset.src=base+'.mp4'
+if(!reduced.matches)clip.src=clip.dataset.src
+Promise.all([art.decode(),new Promise(r=>setTimeout(r,880))]).then(()=>{
+frame.className='ready';frame.append(clip)
+pic.src=art.src;pic.alt=name+' '+type;pic.className='pop';tag.textContent=type
+box.innerHTML='<small>Your 2027 guardian</small><h1>Meet <i>'+name+'</i></h1><p>'+picks.map(i=>wishes[i]).join(' · ')+'</p><button id="play" onclick="animateGuardian()">▶ Play animation</button><article><b>Special power</b>'+power+'</article><article><b>One tiny weakness</b>'+flaw+'</article><article><b>Lucky object</b>'+charm+'</article><button class="go" onclick="save()">Save my card ↓</button><div class="line"><button class="plain" onclick="home();scrollTo(0,0)">Hatch another</button><button class="plain" onclick="save(true)">Share card ↗</button></div><div role="status"></div>';box.focus({preventScroll:true});scrollTo(0,0)
+if(!reduced.matches)animateGuardian()
+}).catch(()=>{home();tag.textContent='Please try again'})
+}
+async function save(share=false){
+let c=document.createElement('canvas');c.width=1080;c.height=1350;let g=c.getContext('2d')
+g.fillStyle='#fff9ec';g.fillRect(0,0,1080,1350);g.strokeStyle='#ba4936';g.lineWidth=4;g.strokeRect(38,38,1004,1274)
+function line(s,y,z,color='#482b35'){g.fillStyle=color;g.textAlign='center';g.font='bold '+z+'px Georgia';g.fillText(s,540,y,940)}
+line('✦   MY 2027 GUARDIAN   ✦',125,36,'#b74232')
+g.save();g.beginPath();g.roundRect(250,160,580,580,116);g.clip();g.drawImage(pic,250,160,580,580);g.restore()
+line(pet.name,834,92);line(pet.type,890,42);line(picks.map(i=>wishes[i]).join('  ·  '),965,38,'#b74232');line('Power: '+pet.power,1045,32);line('Weakness: '+pet.flaw,1105,32);line('Lucky object: '+pet.charm,1165,32);line('Hatch Your 2027   •   '+'dual-intel.com/hatch/',1250,32)
+let blob=await new Promise(r=>c.toBlob(r)),file=new File([blob],'my-2027.png',{type:'image/png'})
+if(share&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Hatch Your 2027'});return}catch(e){if(e.name==='AbortError')return}}
+let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);if(share)box.querySelector('[role=status]').textContent='Share the downloaded PNG from your device.'
+}
+home()
+</script></html>
