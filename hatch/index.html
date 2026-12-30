@@ -38,7 +38,9 @@ const pets=[
 const lucky=['A very serious piggy bank.','A map folded the wrong way.','A note saved in a coat pocket.','One perfectly cool pillow.','A crayon worn down to a stub.','An unnecessarily expensive notebook.','A party hat kept just in case.','A brave pair of yellow socks.']
 const gifts=['A little more than enough.','A reason to take the long way.','Someone who saves you a seat.','One nap with no guilt.','A good idea before breakfast.','The sense to sleep on it.','A laugh at just the right moment.','Five brave seconds when you need them.']
 const box=document.querySelector('section'),pic=document.querySelector('img'),tag=document.querySelector('figcaption')
-let picks=[],pet,clip
+let picks=[],pet,clip,visiting=false
+const slugs=['penny','pip','clover','miso','fig','bean','sunny','roo']
+const shared=new URLSearchParams(location.search).get('w')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const frame=pic.parentElement
 function animateGuardian(){
@@ -64,6 +66,8 @@ e.style.setProperty('--x',Math.cos(a)*r+'px');e.style.setProperty('--y',Math.sin
 frame.append(e);setTimeout(()=>e.remove(),950)}
 }
 function home(){
+visiting=false
+if(location.search)history.replaceState(null,'',location.pathname)
 frame.querySelectorAll('.crack,.spark').forEach(e=>e.remove())
 if(clip){clip.pause();clip.removeAttribute('src');clip.load();clip.remove();clip=null}
 frame.className=''
@@ -94,21 +98,29 @@ if(!reduced.matches)clip.src=clip.dataset.src
 Promise.all([art.decode(),new Promise(r=>setTimeout(r,1500))]).then(()=>{
 frame.querySelector('.crack')?.remove();frame.className='ready';frame.append(clip);sparkle()
 pic.src=art.src;pic.alt=name+' '+type;pic.className='pop';tag.textContent=type
-box.innerHTML='<small>Your 2027 guardian</small><h1>Meet <i>'+name+'</i></h1><p>'+picks.map(i=>wishes[i]).join(' · ')+'</p><button id="play" onclick="animateGuardian()">▶ Play animation</button><article><b>Special power</b>'+power+'</article><article><b>One tiny weakness</b>'+flaw+'</article><article><b>Brings you</b>'+gift+'</article><article><b>Lucky object</b>'+charm+'</article><button class="go" onclick="save()">Save my card ↓</button><div class="line"><button class="plain" onclick="home();scrollTo(0,0)">Hatch another</button><button class="plain" onclick="save(true)">Share card ↗</button></div><div role="status"></div>';box.focus({preventScroll:true});scrollTo(0,0)
+box.innerHTML='<small>'+(visiting?'Your friend’s':'Your')+' 2027 guardian</small><h1>Meet <i>'+name+'</i></h1><p>'+picks.map(i=>wishes[i]).join(' · ')+'</p><button id="play" onclick="animateGuardian()">▶ Play animation</button><article><b>Special power</b>'+power+'</article><article><b>One tiny weakness</b>'+flaw+'</article><article><b>Brings you</b>'+gift+'</article><article><b>Lucky object</b>'+charm+'</article>'+(visiting?'<button class="go" onclick="home();scrollTo(0,0)">Hatch your own →</button>':'<button class="go" onclick="save()">Save my card ↓</button><div class="line"><button class="plain" onclick="home();scrollTo(0,0)">Hatch another</button><button class="plain" onclick="share()">Share with a friend ↗</button></div><div role="status"></div>');box.focus({preventScroll:true});scrollTo(0,0)
 if(!reduced.matches)animateGuardian()
 }).catch(()=>{home();tag.textContent='Please try again'})
 }
 const link='https://dual-intel.com/hatch/'
-async function save(share=false){
+async function share(){
+const url=link+'g/'+slugs[picks[0]]+'/?w='+picks.join(''),text='Meet '+pet.name+', my 2027 guardian.'
+const status=box.querySelector('[role=status]')
+if(navigator.share){try{await navigator.share({title:'Hatch Your 2027',text,url});return}catch(e){if(e.name==='AbortError')return}}
+try{await navigator.clipboard.writeText(text+' '+url);status.textContent='Link copied. Paste it to a friend.'}catch(e){status.textContent='Copy this link: '+url}
+}
+async function save(){
 let c=document.createElement('canvas');c.width=1080;c.height=1350;let g=c.getContext('2d')
 g.fillStyle='#fff9ec';g.fillRect(0,0,1080,1350);g.strokeStyle='#ba4936';g.lineWidth=4;g.strokeRect(38,38,1004,1274)
 function line(s,y,z,color='#482b35'){g.fillStyle=color;g.textAlign='center';g.font='bold '+z+'px Georgia';g.fillText(s,540,y,940)}
 line('✦   MY 2027 GUARDIAN   ✦',125,36,'#b74232')
 g.save();g.beginPath();g.roundRect(250,160,580,580,116);g.clip();g.drawImage(pic,250,160,580,580);g.restore()
 line(pet.name,834,92);line(pet.type,890,42);line(picks.map(i=>wishes[i]).join('  ·  '),960,38,'#b74232');line('Power: '+pet.power,1028,30);line('Weakness: '+pet.flaw,1078,30);line('Brings you: '+pet.gift,1128,30);line('Lucky object: '+pet.charm,1178,30);line('Hatch Your 2027   •   '+'dual-intel.com/hatch/',1250,32)
-let blob=await new Promise(r=>c.toBlob(r)),file=new File([blob],'my-2027.png',{type:'image/png'})
-if(share&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Hatch Your 2027',text:'Meet '+pet.name+', my 2027 guardian. Hatch yours: '+link});return}catch(e){if(e.name==='AbortError')return}}
-let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);if(share)box.querySelector('[role=status]').textContent='Share the downloaded PNG from your device, with this link: '+link
+let blob=await new Promise(r=>c.toBlob(r))
+let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-2027.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
+// A friend's link: ?w= holds their three wishes in order.
+const friend=/^[0-7]{3}$/.test(shared)&&new Set(shared).size===3?[...shared].map(Number):null
 home()
+if(friend){friend.forEach(pick);visiting=true;hatch()}
 </script></html>
