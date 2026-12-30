@@ -39,7 +39,6 @@ const lucky=['A very serious piggy bank.','A map folded the wrong way.','A note 
 const gifts=['A little more than enough.','A reason to take the long way.','Someone who saves you a seat.','One nap with no guilt.','A good idea before breakfast.','The sense to sleep on it.','A laugh at just the right moment.','Five brave seconds when you need them.']
 const box=document.querySelector('section'),pic=document.querySelector('img'),tag=document.querySelector('figcaption')
 let picks=[],pet,clip,visiting=false
-const slugs=['penny','pip','clover','miso','fig','bean','sunny','roo']
 const shared=new URLSearchParams(location.search).get('w')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const frame=pic.parentElement
@@ -102,12 +101,11 @@ box.innerHTML='<small>'+(visiting?'Your friend’s':'Your')+' 2027 guardian</sma
 if(!reduced.matches)animateGuardian()
 }).catch(()=>{home();tag.textContent='Please try again'})
 }
-const link='https://dual-intel.com/hatch/'
 async function share(){
-const url=link+'g/'+slugs[picks[0]]+'/?w='+picks.join(''),text='Meet '+pet.name+', my 2027 guardian. '+url
 const status=box.querySelector('[role=status]')
 const file=new File([await card()],'my-2027.png',{type:'image/png'})
-if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Hatch Your 2027',text});return}catch(e){if(e.name==='AbortError')return}}
+if(navigator.canShare?.({files:[file]})){// The picture alone: with any title or text, WeChat sends a link card instead.
+try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
 await save()
 status.textContent='Card saved. Send the picture to a friend.'
 }
