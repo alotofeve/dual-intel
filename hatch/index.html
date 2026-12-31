@@ -88,7 +88,7 @@ frame.querySelectorAll('.crack,.spark').forEach(e=>e.remove())
 if(clip){clip.pause();clip.removeAttribute('src');clip.load();clip.remove();clip=null}
 frame.className=''
 picks=[];pic.src='0.webp';pic.alt='A speckled wish egg';pic.className='';tag.textContent='Who’s in there?'
-box.innerHTML='<small>✦ A little New Year ritual</small><h1>Hatch Your <i>2027</i></h1><p>Pick three wishes, biggest first. Your biggest decides who hatches. The other two bring it gifts for your year.</p><div class="line">Your wishes <output>0 / 3</output></div><div class="grid">'+wishes.map((w,i)=>'<button aria-pressed="false" onclick="pick('+i+')"><span>'+['✦','✈','♥','☾','✿','✧','☀','⚑','✚','❦','◉','☻'][i]+'</span>'+w+'</button>').join('')+'</div><button class="go" disabled onclick="hatch()">Pick 3 wishes</button><div class="hint">Twelve guardians… and perhaps one more.</div>'
+box.innerHTML='<small>✦ A little New Year ritual</small><h1>Hatch Your <i>2027</i></h1><p>Pick three wishes for 2027, starting with your biggest. Your first wish chooses your guardian. The other two decide what gifts it brings you.</p><div class="line">Your wishes <output>0 / 3</output></div><div class="grid">'+wishes.map((w,i)=>'<button aria-pressed="false" onclick="pick('+i+')"><span>'+['✦','✈','♥','☾','✿','✧','☀','⚑','✚','❦','◉','☻'][i]+'</span>'+w+'</button>').join('')+'</div><button class="go" disabled onclick="hatch()">Pick 3 wishes</button><div class="hint">Twelve guardians… and perhaps one more.</div>'
 }
 function pick(i){
 picks=picks.includes(i)?picks.filter(x=>x!==i):[...picks,i]
