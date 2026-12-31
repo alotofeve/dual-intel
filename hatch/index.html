@@ -17,6 +17,9 @@ figcaption{z-index:1}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .spark{position:absolute;left:50%;top:50%;z-index:2;font-size:28px;pointer-events:none;animation:burst .9s ease-out both}
 @keyframes burst{from{transform:translate(-50%,-50%) scale(.4)}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.3);opacity:0}}
+.more{margin-top:26px;padding-top:6px;border-top:1px dashed #ccae93;text-align:center}
+.more p{margin:12px auto}
+.more a{display:inline-block;padding:8px 4px;font-weight:bold}
 .grid button{position:relative}
 .grid button:disabled{opacity:.4;cursor:default}
 .grid button[data-rank]:after{content:attr(data-rank);position:absolute;top:50%;right:10px;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:#ac392c;color:#fff;font:bold 12px/20px system-ui}
@@ -64,6 +67,11 @@ e.className='spark';e.textContent='✦';e.setAttribute('aria-hidden','true');e.s
 e.style.setProperty('--x',Math.cos(a)*r+'px');e.style.setProperty('--y',Math.sin(a)*r+'px')
 frame.append(e);setTimeout(()=>e.remove(),950)}
 }
+// The Bureau closes for the season on 15 January 2027, so its invitation goes then.
+function invitation(){
+const bureau=new Date()<new Date(2027,0,15)?'<p>Still carrying some unfinished business from 2026?<br>Our feline director might be able to help.</p><a href="../bureau/" target="_blank" rel="noopener">🐱 Visit the Bureau →</a><br>':''
+return '<div class="more">'+bureau+'<a href="../" target="_blank" rel="noopener">Explore more from Dual Intelligence →</a></div>'
+}
 function home(){
 visiting=false
 if(location.search)history.replaceState(null,'',location.pathname)
@@ -97,7 +105,7 @@ if(!reduced.matches)clip.src=clip.dataset.src
 Promise.all([art.decode(),new Promise(r=>setTimeout(r,1500))]).then(()=>{
 frame.querySelector('.crack')?.remove();frame.className='ready';frame.append(clip);sparkle()
 pic.src=art.src;pic.alt=name+' '+type;pic.className='pop';tag.textContent=type
-box.innerHTML='<small>'+(visiting?'Your friend’s':'Your')+' 2027 guardian</small><h1>Meet <i>'+name+'</i></h1><p>'+picks.map(i=>wishes[i]).join(' · ')+'</p><button id="play" onclick="animateGuardian()">▶ Play animation</button><article><b>Special power</b>'+power+'</article><article><b>One tiny weakness</b>'+flaw+'</article><article><b>Brings you</b>'+gift+'</article><article><b>Lucky object</b>'+charm+'</article>'+(visiting?'<button class="go" onclick="home();scrollTo(0,0)">Hatch your own →</button>':'<button class="go" onclick="save()">Save my card ↓</button><div class="line"><button class="plain" onclick="home();scrollTo(0,0)">Hatch another</button><button class="plain" onclick="share()">Share with a friend ↗</button></div><div role="status"></div>');box.focus({preventScroll:true});scrollTo(0,0)
+box.innerHTML='<small>'+(visiting?'Your friend’s':'Your')+' 2027 guardian</small><h1>Meet <i>'+name+'</i></h1><p>'+picks.map(i=>wishes[i]).join(' · ')+'</p><button id="play" onclick="animateGuardian()">▶ Play animation</button><article><b>Special power</b>'+power+'</article><article><b>One tiny weakness</b>'+flaw+'</article><article><b>Brings you</b>'+gift+'</article><article><b>Lucky object</b>'+charm+'</article>'+(visiting?'<button class="go" onclick="home();scrollTo(0,0)">Hatch your own →</button>':'<button class="go" onclick="save()">Save my card ↓</button><div class="line"><button class="plain" onclick="home();scrollTo(0,0)">Hatch another</button><button class="plain" onclick="share()">Share with a friend ↗</button></div><div role="status"></div>');box.insertAdjacentHTML('beforeend',invitation());box.focus({preventScroll:true});scrollTo(0,0)
 if(!reduced.matches)animateGuardian()
 }).catch(()=>{home();tag.textContent='Please try again'})
 }
