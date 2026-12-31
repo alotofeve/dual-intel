@@ -20,15 +20,17 @@ figcaption{z-index:1}
 .more{margin-top:26px;padding-top:6px;border-top:1px dashed #ccae93;text-align:center}
 .more p{margin:12px auto}
 .more a{display:inline-block;padding:8px 4px;font-weight:bold}
+.grid{grid-template-columns:1fr 1fr 1fr}
 .grid button{position:relative}
 .grid button:disabled{opacity:.4;cursor:default}
-.grid button[data-rank]:after{content:attr(data-rank);position:absolute;top:50%;right:10px;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:#ac392c;color:#fff;font:bold 12px/20px system-ui}
+.grid button[data-rank]:after{content:attr(data-rank);position:absolute;top:50%;right:8px;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:#ac392c;color:#fff;font:bold 12px/20px system-ui}
+@media(max-width:720px){.grid button{font-size:13px;padding:7px 2px}.grid button span{display:block;margin:0}.grid button[data-rank]:after{top:4px;right:4px;transform:none;width:17px;height:17px;line-height:17px;font-size:11px}}
 </style>
 <header><b>✳ Wish Hatchery</b><small>New Year ’27</small></header>
 <main><figure><img id="pic" src="0.webp" alt="A speckled wish egg"><figcaption id="tag">Who’s in there?</figcaption></figure><section tabindex="-1" aria-live="polite"></section></main>
-<footer><span>Made by <a href="https://dual-intel.com/">Dual Intelligence</a></span><span>8 little guardians</span></footer>
+<footer><span>Made by <a href="https://dual-intel.com/">Dual Intelligence</a></span><span>12 little guardians</span></footer>
 <script>
-const wishes=['Prosperity','Adventure','Love','Rest','Creativity','Wisdom','Joy','Courage']
+const wishes=['Prosperity','Adventure','Love','Rest','Creativity','Wisdom','Joy','Courage','Health','Growth','Clarity','Friendship']
 const pets=[
 ['Penny','the pocket dragon','Finds forgotten cash in winter coats.','Spends it all on shiny buttons.'],
 ['Pip','the wandering penguin','Turns wrong turns into tiny adventures.','Packs twelve scarves for every trip.'],
@@ -37,9 +39,15 @@ const pets=[
 ['Fig','the studio fox','Rescues brilliant ideas from the shower.','Keeps painting on the furniture.'],
 ['Professor Bean','the bookish otter','Finds the sentence you needed most.','Uses toast as a bookmark.'],
 ['Sunny','the daisy chick','Finds a reason to celebrate on a Tuesday.','Mistakes every candle for a birthday.'],
-['Roo','the tiny lion','Lends you a roar for difficult conversations.','Needs an escort past the vacuum cleaner.']]
-const lucky=['A very serious piggy bank.','A map folded the wrong way.','A note saved in a coat pocket.','One perfectly cool pillow.','A crayon worn down to a stub.','An unnecessarily expensive notebook.','A party hat kept just in case.','A brave pair of yellow socks.']
-const gifts=['A little more than enough.','A reason to take the long way.','Someone who saves you a seat.','One nap with no guilt.','A good idea before breakfast.','The sense to sleep on it.','A laugh at just the right moment.','Five brave seconds when you need them.']
+['Roo','the tiny lion','Lends you a roar for difficult conversations.','Needs an escort past the vacuum cleaner.'],
+['Mochi','the snack-loving panda','Reminds you that taking care of yourself counts as an achievement.','Considers every meal a reward.'],
+['Sprout','the patient turtle','Notices progress too small for anyone else to see.','Has been preparing to start jogging since 2019.'],
+['Luna','the thoughtful owl','Helps you tell what matters from what merely makes noise.','Occasionally overthinks a sandwich.'],
+['Biscuit','the golden retriever puppy','Turns awkward silences into unexpected friendships.','Has never met a stranger. Or respected personal space.']]
+// Tofu is not a wish: any hatch has a 1 in 12 chance of producing him.
+const tofu=['Tofu','the slightly confused unicorn','Makes wonderful things happen by accident.','Cannot perform magic on purpose.']
+const lucky=['A very serious piggy bank.','A map folded the wrong way.','A note saved in a coat pocket.','One perfectly cool pillow.','A crayon worn down to a stub.','An unnecessarily expensive notebook.','A party hat kept just in case.','A brave pair of yellow socks.','A bamboo spoon.','A tiny watering can.','A miniature magnifying glass.','A slightly chewed tennis ball.']
+const gifts=['A little more than enough.','A reason to take the long way.','Someone who saves you a seat.','One nap with no guilt.','A good idea before breakfast.','The sense to sleep on it.','A laugh at just the right moment.','Five brave seconds when you need them.','A body that feels like it’s on your side.','A small step that turns out to matter.','An answer that was there all along.','A message from someone you’ve missed.']
 const box=document.querySelector('section'),pic=document.querySelector('img'),tag=document.querySelector('figcaption')
 let picks=[],pet,clip,visiting=false
 const shared=new URLSearchParams(location.search).get('w')
@@ -79,7 +87,7 @@ frame.querySelectorAll('.crack,.spark').forEach(e=>e.remove())
 if(clip){clip.pause();clip.removeAttribute('src');clip.load();clip.remove();clip=null}
 frame.className=''
 picks=[];pic.src='0.webp';pic.alt='A speckled wish egg';pic.className='';tag.textContent='Who’s in there?'
-box.innerHTML='<small>✦ A little New Year ritual</small><h1>Hatch Your <i>2027</i></h1><p>Pick three wishes, biggest first. Your biggest decides who hatches. The other two bring a gift and a lucky object.</p><div class="line">Your wishes <output>0 / 3</output></div><div class="grid">'+wishes.map((w,i)=>'<button aria-pressed="false" onclick="pick('+i+')"><span>'+['✦','✈','♥','☾','✿','✧','☀','⚑'][i]+'</span>'+w+'</button>').join('')+'</div><button class="go" disabled onclick="hatch()">Pick 3 wishes</button>'
+box.innerHTML='<small>✦ A little New Year ritual</small><h1>Hatch Your <i>2027</i></h1><p>Pick three wishes, biggest first. Your biggest decides who hatches. The other two bring it gifts for your year.</p><div class="line">Your wishes <output>0 / 3</output></div><div class="grid">'+wishes.map((w,i)=>'<button aria-pressed="false" onclick="pick('+i+')"><span>'+['✦','✈','♥','☾','✿','✧','☀','⚑','✚','❦','◉','☻'][i]+'</span>'+w+'</button>').join('')+'</div><button class="go" disabled onclick="hatch()">Pick 3 wishes</button>'
 }
 function pick(i){
 picks=picks.includes(i)?picks.filter(x=>x!==i):[...picks,i]
@@ -89,10 +97,12 @@ let go=box.querySelector('.go');go.disabled=picks.length!==3;go.textContent=go.d
 tag.textContent=['Who’s in there?','It’s getting warm…','Did it just move?','Ready to hatch!'][picks.length]
 }
 function hatch(){
-// First wish picks the creature, second its gift, third its lucky object.
-const [name,type,power,flaw]=pets[picks[0]]
-pet={name,type,power,flaw,gift:gifts[picks[1]],charm:lucky[picks[2]]}
-const {gift,charm}=pet
+// The first wish picks the creature and its lucky object; the other two bring gifts.
+const secret=!visiting&&Math.random()<1/12
+const [name,type,power,flaw]=secret?tofu:pets[picks[0]]
+const charm=secret?'A four-leaf clover he found by sitting on it.':lucky[picks[0]]
+const brings=[gifts[picks[1]],gifts[picks[2]]]
+pet={secret,name,type,power,flaw,charm,brings}
 box.querySelectorAll('button').forEach(b=>b.disabled=true);pic.className='shake';tag.textContent='Tap, tap, crack…'
 frame.insertAdjacentHTML('beforeend','<svg class="crack shake" viewBox="0 0 510 510" aria-hidden="true"><path pathLength="1" d="M114 232l36-20 32 28 40-36 34 34 38-32 34 30 38-26 36 18M222 204l12-34-14-22M294 206l18 40-8 24"/></svg>')
 scrollTo(0,0)
@@ -105,7 +115,7 @@ if(!reduced.matches)clip.src=clip.dataset.src
 Promise.all([art.decode(),new Promise(r=>setTimeout(r,1500))]).then(()=>{
 frame.querySelector('.crack')?.remove();frame.className='ready';frame.append(clip);sparkle()
 pic.src=art.src;pic.alt=name+' '+type;pic.className='pop';tag.textContent=type
-box.innerHTML='<small>'+(visiting?'Your friend’s':'Your')+' 2027 guardian</small><h1>Meet <i>'+name+'</i></h1><p>'+picks.map(i=>wishes[i]).join(' · ')+'</p><button id="play" onclick="animateGuardian()">▶ Play animation</button><article><b>Special power</b>'+power+'</article><article><b>One tiny weakness</b>'+flaw+'</article><article><b>Brings you</b>'+gift+'</article><article><b>Lucky object</b>'+charm+'</article>'+(visiting?'<button class="go" onclick="home();scrollTo(0,0)">Hatch your own →</button>':'<button class="go" onclick="save()">Save my card ↓</button><div class="line"><button class="plain" onclick="home();scrollTo(0,0)">Hatch another</button><button class="plain" onclick="share()">Share with a friend ↗</button></div><div role="status"></div>');box.insertAdjacentHTML('beforeend',invitation());box.focus({preventScroll:true});scrollTo(0,0)
+box.innerHTML='<small>'+(secret?'You hatched a secret guardian!':(visiting?'Your friend’s':'Your')+' 2027 guardian')+'</small><h1>Meet <i>'+name+'</i></h1>'+(secret?'<p>Tofu wasn’t supposed to be here. Nobody knows how he got inside the egg.</p>':'')+'<p>'+picks.map(i=>wishes[i]).join(' · ')+'</p><button id="play" onclick="animateGuardian()">▶ Play animation</button><article><b>Special power</b>'+power+'</article><article><b>One tiny weakness</b>'+flaw+'</article><article><b>Lucky object</b>'+charm+'</article><article><b>Brings you</b>'+brings.join('<br>')+'</article>'+(visiting?'<button class="go" onclick="home();scrollTo(0,0)">Hatch your own →</button>':'<button class="go" onclick="save()">Save my card ↓</button><div class="line"><button class="plain" onclick="home();scrollTo(0,0)">Hatch another</button><button class="plain" onclick="share()">Share with a friend ↗</button></div><div role="status"></div>');box.insertAdjacentHTML('beforeend',invitation());box.focus({preventScroll:true});scrollTo(0,0)
 if(!reduced.matches)animateGuardian()
 }).catch(()=>{home();tag.textContent='Please try again'})
 }
@@ -122,9 +132,9 @@ const qr=new Image();qr.src='qr.png';await qr.decode()
 let c=document.createElement('canvas');c.width=1080;c.height=1500;let g=c.getContext('2d')
 g.fillStyle='#fff9ec';g.fillRect(0,0,1080,1500);g.strokeStyle='#ba4936';g.lineWidth=4;g.strokeRect(38,38,1004,1424)
 function line(s,y,z,color='#482b35'){g.fillStyle=color;g.textAlign='center';g.font='bold '+z+'px Georgia';g.fillText(s,540,y,940)}
-line('✦   MY 2027 GUARDIAN   ✦',125,36,'#b74232')
+line(pet.secret?'✦   MY SECRET 2027 GUARDIAN   ✦':'✦   MY 2027 GUARDIAN   ✦',125,36,'#b74232')
 g.save();g.beginPath();g.roundRect(250,160,580,580,116);g.clip();g.drawImage(pic,250,160,580,580);g.restore()
-line(pet.name,834,92);line(pet.type,890,42);line(picks.map(i=>wishes[i]).join('  ·  '),960,38,'#b74232');line('Power: '+pet.power,1028,30);line('Weakness: '+pet.flaw,1078,30);line('Brings you: '+pet.gift,1128,30);line('Lucky object: '+pet.charm,1178,30);g.fillStyle='#fff';g.fillRect(190,1215,210,210);g.imageSmoothingEnabled=false;g.drawImage(qr,200,1225,190,190)
+line(pet.name,834,92);line(pet.type,890,42);line(picks.map(i=>wishes[i]).join('  ·  '),960,38,'#b74232');line('Power: '+pet.power,1018,28);line('Weakness: '+pet.flaw,1058,28);line('Lucky object: '+pet.charm,1098,28);line('Brings you: '+pet.brings[0],1146,28);line(pet.brings[1],1184,28);g.fillStyle='#fff';g.fillRect(190,1215,210,210);g.imageSmoothingEnabled=false;g.drawImage(qr,200,1225,190,190)
 g.fillStyle='#482b35';g.textAlign='left'
 g.font='bold 36px Georgia';g.fillText('Long-press or scan',440,1280);g.fillText('to hatch yours',440,1328)
 g.font='bold 30px Georgia';g.fillStyle='#b74232';g.fillText('dual-intel.com/hatch/',440,1385)
