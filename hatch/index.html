@@ -25,10 +25,11 @@ figcaption{z-index:1}
 .grid button:disabled{opacity:.4;cursor:default}
 .grid button[data-rank]:after{content:attr(data-rank);position:absolute;top:50%;right:8px;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:#ac392c;color:#fff;font:bold 12px/20px system-ui}
 @media(max-width:720px){.grid button{font-size:13px;padding:7px 2px}.grid button span{display:block;margin:0}.grid button[data-rank]:after{top:4px;right:4px;transform:none;width:17px;height:17px;line-height:17px;font-size:11px}}
+.hint{margin-top:14px;text-align:center;font:italic 15px Georgia;color:#b74232}
 </style>
 <header><b>✳ Wish Hatchery</b><small>New Year ’27</small></header>
 <main><figure><img id="pic" src="0.webp" alt="A speckled wish egg"><figcaption id="tag">Who’s in there?</figcaption></figure><section tabindex="-1" aria-live="polite"></section></main>
-<footer><span>Made by <a href="https://dual-intel.com/">Dual Intelligence</a></span><span>12 little guardians</span></footer>
+<footer><span>Made by <a href="https://dual-intel.com/">Dual Intelligence</a></span><span>Happy 2027</span></footer>
 <script>
 const wishes=['Prosperity','Adventure','Love','Rest','Creativity','Wisdom','Joy','Courage','Health','Growth','Clarity','Friendship']
 const pets=[
@@ -87,7 +88,7 @@ frame.querySelectorAll('.crack,.spark').forEach(e=>e.remove())
 if(clip){clip.pause();clip.removeAttribute('src');clip.load();clip.remove();clip=null}
 frame.className=''
 picks=[];pic.src='0.webp';pic.alt='A speckled wish egg';pic.className='';tag.textContent='Who’s in there?'
-box.innerHTML='<small>✦ A little New Year ritual</small><h1>Hatch Your <i>2027</i></h1><p>Pick three wishes, biggest first. Your biggest decides who hatches. The other two bring it gifts for your year.</p><div class="line">Your wishes <output>0 / 3</output></div><div class="grid">'+wishes.map((w,i)=>'<button aria-pressed="false" onclick="pick('+i+')"><span>'+['✦','✈','♥','☾','✿','✧','☀','⚑','✚','❦','◉','☻'][i]+'</span>'+w+'</button>').join('')+'</div><button class="go" disabled onclick="hatch()">Pick 3 wishes</button>'
+box.innerHTML='<small>✦ A little New Year ritual</small><h1>Hatch Your <i>2027</i></h1><p>Pick three wishes, biggest first. Your biggest decides who hatches. The other two bring it gifts for your year.</p><div class="line">Your wishes <output>0 / 3</output></div><div class="grid">'+wishes.map((w,i)=>'<button aria-pressed="false" onclick="pick('+i+')"><span>'+['✦','✈','♥','☾','✿','✧','☀','⚑','✚','❦','◉','☻'][i]+'</span>'+w+'</button>').join('')+'</div><button class="go" disabled onclick="hatch()">Pick 3 wishes</button><div class="hint">Twelve guardians… and perhaps one more.</div>'
 }
 function pick(i){
 picks=picks.includes(i)?picks.filter(x=>x!==i):[...picks,i]
